@@ -38,17 +38,21 @@ export function registerPostgresTools(
         },
       },
       async ({ limit, cursor }) => {
-        const parameters: unknown[] = [limit];
+        // Fetch one extra row so an exactly full final page does not advertise
+        // a cursor for a page that does not exist.
+        const parameters: unknown[] = [limit + 1];
         const where = cursor ? `WHERE ${primary} > $2` : "";
         if (cursor) parameters.push(decodeCursor(cursor));
         const result = await options.pool.query(
           `SELECT ${columns} FROM ${qualified} ${where} ORDER BY ${primary} LIMIT $1`,
           parameters,
         );
-        const rows = result.rows as Record<string, unknown>[];
+        const fetchedRows = result.rows as Record<string, unknown>[];
+        const hasMore = fetchedRows.length > limit;
+        const rows = fetchedRows.slice(0, limit);
         const lastRow = rows.at(-1);
         const nextCursor =
-          rows.length === limit && lastRow
+          hasMore && lastRow
             ? encodeCursor(lastRow[table.primaryKey])
             : null;
         return jsonResult({ rows, nextCursor });

@@ -36,17 +36,21 @@ export function registerMysqlTools(
         },
       },
       async ({ limit, cursor }) => {
-        const parameters: unknown[] = [limit];
+        // Fetch one extra row so an exactly full final page does not advertise
+        // a cursor for a page that does not exist.
+        const parameters: unknown[] = [limit + 1];
         const where = cursor ? `WHERE ${primary} > ?` : "";
         if (cursor) parameters.push(decodeCursor(cursor));
         const [rows] = await options.pool.query(
           `SELECT ${columns} FROM \`${table.name}\` ${where} ORDER BY ${primary} LIMIT ?`,
           parameters,
         );
-        const listedRows = rows as Record<string, unknown>[];
+        const fetchedRows = rows as Record<string, unknown>[];
+        const hasMore = fetchedRows.length > limit;
+        const listedRows = fetchedRows.slice(0, limit);
         const lastRow = listedRows.at(-1);
         const nextCursor =
-          listedRows.length === limit && lastRow
+          hasMore && lastRow
             ? encodeCursor(lastRow[table.primaryKey])
             : null;
         return jsonResult({ rows: listedRows, nextCursor });

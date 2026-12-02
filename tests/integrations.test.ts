@@ -71,8 +71,12 @@ describe("integrations", () => {
                 ? [
                     { id: "1", name: "Ada" },
                     { id: "2", name: "Grace" },
+                    { id: "3", name: "Alan" },
                   ]
-                : [{ id: "3", name: "Alan" }],
+                : [
+                    { id: "3", name: "Alan" },
+                    { id: "4", name: "Linus" },
+                  ],
           };
         },
       },
@@ -101,6 +105,7 @@ describe("integrations", () => {
         }),
       },
     ]);
+    expect(calls[0]?.values).toEqual([3]);
     const secondPage = await client.callTool({
       name: "list_users",
       arguments: {
@@ -112,13 +117,72 @@ describe("integrations", () => {
       {
         type: "text",
         text: JSON.stringify({
-          rows: [{ id: "3", name: "Alan" }],
+          rows: [
+            { id: "3", name: "Alan" },
+            { id: "4", name: "Linus" },
+          ],
           nextCursor: null,
         }),
       },
     ]);
+    expect(calls[1]?.values).toEqual([3, "2"]);
     expect(calls[1]?.sql).toContain('WHERE "id" > $2');
-    expect(calls[1]?.values).toEqual([2, "2"]);
+    await client.close();
+  });
+
+  it("does not return a cursor for a full final MySQL page", async () => {
+    const toolkit = createMcpServer({
+      name: "mysql-pagination",
+      version: "0.1.0",
+    });
+    const calls: { sql: string; values: unknown[] }[] = [];
+    registerMysqlTools(
+      toolkit,
+      {
+        pool: {
+          query: async (sql: string, values: unknown[]) => {
+            calls.push({ sql, values });
+            return [
+              [
+                { id: "3", name: "Alan" },
+                { id: "4", name: "Linus" },
+              ],
+              [],
+            ];
+          },
+        },
+        tables: [
+          {
+            name: "users",
+            primaryKey: "id",
+            columns: ["id", "name"],
+          },
+        ],
+      } as never,
+    );
+    const client = await connect(toolkit);
+    const result = await client.callTool({
+      name: "list_users",
+      arguments: {
+        limit: 2,
+        cursor: Buffer.from(JSON.stringify("2")).toString("base64url"),
+      },
+    });
+
+    expect(result.content).toEqual([
+      {
+        type: "text",
+        text: JSON.stringify({
+          rows: [
+            { id: "3", name: "Alan" },
+            { id: "4", name: "Linus" },
+          ],
+          nextCursor: null,
+        }),
+      },
+    ]);
+    expect(calls[0]?.sql).toContain("LIMIT ?");
+    expect(calls[0]?.values).toEqual([3, "2"]);
     await client.close();
   });
 
