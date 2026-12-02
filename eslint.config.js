@@ -24,6 +24,7 @@ export default tseslint.config(
       "test-server/",
       "**/dist/**",
       "**/.next/**",
+      "**/next-env.d.ts",
       "**/coverage/**",
       "**/generated/**",
     ],
