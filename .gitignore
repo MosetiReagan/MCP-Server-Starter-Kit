@@ -8,3 +8,7 @@ npm-debug.log*
 *.tsbuildinfo
 generated-project/
 test-server/
+
+# Next.js generated output
+.next/
+next-env.d.ts

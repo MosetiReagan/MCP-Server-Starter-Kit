@@ -23,6 +23,7 @@ export default tseslint.config(
       "eslint.config.js",
       "test-server/",
       "**/dist/**",
+      "**/.next/**",
       "**/coverage/**",
       "**/generated/**",
     ],
