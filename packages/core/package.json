@@ -15,8 +15,8 @@
     "clean": "rm -rf dist *.tsbuildinfo"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.30.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "pino": "^10.1.0",
-    "zod": "^4.1.13"
+    "zod": "4.6.7"
   }
 }

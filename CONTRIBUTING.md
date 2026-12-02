@@ -12,7 +12,7 @@ npm test
 npm run build
 ```
 
-Node.js 20 or newer is required.
+Node.js 20.19 or newer is required.
 
 ## Architecture
 
