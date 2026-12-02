@@ -3,18 +3,34 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": ["ES2022"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["node", "vitest"]
+    "types": [
+      "node",
+      "vitest"
+    ],
+    "jsx": "preserve",
+    "allowJs": true
   },
   "include": [
     "eslint.config.js",
     "vitest.config.ts",
     "packages/**/*.ts",
     "examples/**/*.ts",
-    "tests/**/*.ts"
+    "tests/**/*.ts",
+    "apps/landing/**/*.ts",
+    "apps/landing/**/*.tsx",
+    "apps/landing/**/*.mjs"
   ],
-  "exclude": ["node_modules", "**/dist"]
+  "exclude": [
+    "node_modules",
+    "**/dist",
+    "**/.next"
+  ]
 }

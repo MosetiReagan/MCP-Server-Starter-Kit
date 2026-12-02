@@ -33,7 +33,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 
-const ICON_MAP: Record<string, React.ElementType> = {
+const ICON_MAP: Partial<Record<string, React.ElementType>> = {
   Sparkles,
   ArrowRight,
   CheckCircle2,
@@ -66,10 +66,14 @@ export default function LandingPage() {
   const [copied, setCopied] = useState(false);
   const installCmd = "npx create-mcp-server my-mcp-server";
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(installCmd);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(installCmd);
+      setCopied(true);
+      setTimeout(() => { setCopied(false); }, 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   const features = [
@@ -137,7 +141,7 @@ export default function LandingPage() {
             <a href="#features" className="text-sm font-medium text-slate-400 hover:text-white transition hidden md:block">Features</a>
             <a href="#architecture" className="text-sm font-medium text-slate-400 hover:text-white transition hidden md:block">Architecture</a>
             <button
-              onClick={copyToClipboard}
+              onClick={() => { void copyToClipboard(); }}
               className="hidden sm:flex items-center gap-2 text-xs font-mono bg-slate-900 border border-slate-800 hover:border-slate-700 px-3 py-1.5 rounded-lg text-slate-300 transition"
             >
               <span>{installCmd}</span>
@@ -172,15 +176,15 @@ export default function LandingPage() {
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
-          <button
-            onClick={() => alert('Launched MCP Server Starter Kit!')}
+          <a
+            href="https://github.com/MosetiReagan/MCP-Server-Starter-Kit#readme"
             className="w-full sm:w-auto px-7 py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-blue-500 via-indigo-600 to-purple-600 text-white shadow-xl hover:scale-[1.02] active:scale-[0.98] transition flex items-center justify-center gap-2"
           >
             <span>Get Starter Kit</span>
             <ArrowRight size={16} />
-          </button>
+          </a>
           <button
-            onClick={copyToClipboard}
+            onClick={() => { void copyToClipboard(); }}
             className="w-full sm:w-auto px-6 py-3.5 rounded-xl font-mono text-xs bg-slate-900/90 border border-slate-800 text-slate-300 hover:bg-slate-800/80 hover:border-slate-700 transition flex items-center justify-center gap-3"
           >
             <Terminal size={15} className="text-indigo-400" />
@@ -239,7 +243,7 @@ export default function LandingPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {features.map((f: {title: string; desc: string; icon: string}, i: number) => {
-            const Icon = ICON_MAP[f.icon] || Sparkles;
+            const Icon = ICON_MAP[f.icon] ?? Sparkles;
             return (
               <div
                 key={i}
@@ -298,14 +302,14 @@ export default function LandingPage() {
             Install the open-source release or launch the standalone dashboard in seconds.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button
-              onClick={() => alert('Launched MCP Server Starter Kit!')}
+            <a
+              href="https://github.com/MosetiReagan/MCP-Server-Starter-Kit#readme"
               className="px-8 py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-blue-500 via-indigo-600 to-purple-600 text-white shadow-xl hover:brightness-110 transition"
             >
               Get Started with MCP Server Starter Kit
-            </button>
+            </a>
             <button
-              onClick={copyToClipboard}
+              onClick={() => { void copyToClipboard(); }}
               className="px-6 py-3.5 rounded-xl font-mono text-xs bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-750 transition flex items-center gap-2"
             >
               <span>{installCmd}</span>
