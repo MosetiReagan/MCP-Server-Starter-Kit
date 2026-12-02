@@ -99,10 +99,12 @@ export function createHttpServer(options: HttpServerOptions) {
         : undefined;
       const apiKey = config.MCP_API_KEY ?? "";
       const tokenLength = token?.length ?? -1;
+      const tokenBytes = Buffer.from(token ?? "");
+      const apiKeyBytes = Buffer.from(apiKey);
       if (
         tokenLength < 16 ||
-        tokenLength !== apiKey.length ||
-        !timingSafeEqual(Buffer.from(token ?? ""), Buffer.from(apiKey))
+        tokenBytes.byteLength !== apiKeyBytes.byteLength ||
+        !timingSafeEqual(tokenBytes, apiKeyBytes)
       ) {
         reply.hijack();
         reply.raw.writeHead(401, {

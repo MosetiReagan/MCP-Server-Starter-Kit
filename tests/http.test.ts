@@ -82,6 +82,21 @@ describe("HTTP server", () => {
     expect(response.statusCode).toBe(400);
   });
 
+  it("rejects multibyte bearer tokens without raising a server error", async () => {
+    const server = createTestServer(true, true);
+    const response = await server.inject({
+      method: "POST",
+      url: "/mcp",
+      headers: { authorization: `Bearer ${"é".repeat(config.MCP_API_KEY?.length ?? 0)}` },
+      payload: {},
+    });
+    expect(response.statusCode).toBe(401);
+    expect(response.headers["www-authenticate"]).toBe("Bearer");
+    expect(response.json()).toMatchObject({
+      error: { code: -32001, message: "Unauthorized" },
+    });
+  });
+
   it("returns JSON-RPC errors for malformed MCP requests", async () => {
     const server = createTestServer(false, true);
     const response = await server.inject({
