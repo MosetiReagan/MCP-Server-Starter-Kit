@@ -22,7 +22,10 @@
     "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "clean": "npm run clean --workspaces --if-present"
+    "clean": "npm run clean --workspaces --if-present",
+    "prelint": "npm run typecheck",
+    "pretest": "npm run typecheck",
+    "prebuild": "npm run typecheck"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
