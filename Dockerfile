@@ -1,6 +1,7 @@
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
+COPY tsconfig.json tsconfig.base.json ./
 COPY packages ./packages
 COPY examples ./examples
 RUN npm ci && npm run build && npm prune --omit=dev
